@@ -1,4 +1,4 @@
-# 🔍 LogoCheck — система верификации подлинности логотипов
+# 🔍 LogoCheck - система верификации подлинности логотипов
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white"/>
@@ -8,6 +8,22 @@
   <img src="https://img.shields.io/badge/Docker-ready-2496ed?logo=docker&logoColor=white"/>
 </p>
 
+---
+
+> **Дипломная работа**
+>
+> **Тема:** Разработка автоматизированной системы распознавания логотипов
+>
+> **Автор:** <!-- Schkurmetov Ваше Имя Отчество --> Шкурметов Артём Александрович 
+>
+> **Группа:** <!-- номер группы --> ИИ-221
+>
+> **Научный руководитель:** <!-- ФИО руководителя --> Сазонова А.Т.
+>
+> **Учебное заведение:** <!-- название вуза --> ГрГУ им. Янки Купалы
+ 
+---
+ 
 Автоматизированная система для обнаружения и верификации подлинности логотипов брендов одежды на фото и видео. Двухэтапный пайплайн: **YOLOv8** находит логотип на изображении → **EfficientNet-B0** определяет бренд и сравнивает с эталонной базой.
 
 ---
@@ -52,7 +68,7 @@
 ![Веб-интерфейс](assets/history_page.png)
 ### Результат верификации
 ![Верификация](assets/demo_verify.jpg)
-### GradCAM — на что смотрит нейросеть
+### GradCAM - на что смотрит нейросеть
 ![GradCAM](assets/gradcam.jpg)
 
 ### ROC-кривая верификационного модуля
@@ -63,152 +79,177 @@
 
 ---
 
-## Быстрый старт через Docker
+## Быстрый старт - два варианта
 
+### Вариант А: использовать готовые веса 
+
+Самый простой способ - скачать уже обученные модели и сразу запустить систему без обучения.
+ 
+**Шаг 1 — скачай веса:**
+ 
+Скачай архив с обученными моделями: [**📦 Скачать веса (Google Drive)**](https://drive.google.com/drive/folders/1YnMzDOG9tvFfEGXJe7eY65ziqHOV_So0?usp=sharing)
+ 
+Архив содержит:
+```
+logo_recognition_work/
+├── runs/detect/logo_detector/weights/best.pt    — детектор YOLOv8
+├── brand_classifier.pt                          — классификатор брендов
+├── reference_embeddings.pt                      — эталонная база KMeans
+└── classes.txt                                  — список брендов (604 бренда)
+```
+ 
+Распакуй в любую папку, например `D:\logo_recognition_work\`.
+ 
+**Шаг 2 - клонируй репозиторий:**
+ 
 ```bash
 git clone https://github.com/Schkurmetov/LogoCheck.git
 cd LogoCheck
 ```
-
-Открой `docker-compose.yml` и укажи путь к папке с обученными моделями:
-
-```yaml
-volumes:
-  - D:/DIPLOM/logo_recognition_work_v2:/data/work   # ← твой путь
-```
-
-Запусти:
-
-```bash
-docker compose up
-```
-
-Открой браузер: **http://localhost:5000**
-
----
-
-## Установка для обучения
-
-### Требования
-
-- Python **3.11** (не 3.12+ — PyTorch CUDA пока не поддерживает)
-- NVIDIA GPU рекомендуется (CUDA 12.1+), CPU тоже работает
-
-### 1. Клонируй репозиторий
-
-```bash
-git clone https://github.com/Schkurmetov/LogoCheck.git
-cd LogoCheck
-```
-
-### 2. Создай окружение на Python 3.11
-
+ 
+**Шаг 3 - создай окружение Python 3.11:**
+ 
 ```bash
 py -3.11 -m venv .venv311
-.venv311\Scripts\Activate.ps1       # Windows
-source .venv311/bin/activate        # macOS / Linux
+.venv311\Scripts\Activate.ps1    # Windows
+source .venv311/bin/activate     # macOS / Linux
 ```
-
-### 3. Установи PyTorch с CUDA
-
+ 
+**Шаг 4 - установи PyTorch:**
+ 
+С GPU (NVIDIA):
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 ```
-
-Без GPU (только CPU):
-
+ 
+Без GPU (CPU):
 ```bash
 pip install torch torchvision
 ```
-
-### 4. Установи остальные зависимости
-
+ 
+**Шаг 5 - установи остальные зависимости:**
+ 
 ```bash
 pip install -r Requirements.txt
 ```
-
----
-
-## Настройка
-
-Открой `config.py` и укажи два пути:
-
+ 
+**Шаг 6 - укажи путь к весам в `config.py`:**
+ 
 ```python
-SOURCE_DIR = r"D:\datasets\LogoDet-3K\Clothes"   # датасет
-WORK_DIR   = r"D:\logo_recognition_work"          # рабочая папка (создастся сама)
+WORK_DIR = r"D:\logo_recognition_work"   # папка куда распаковал архив
 ```
-
-Датасет: **LogoDet-3K** подмножество Clothes.
-Скачать: [kaggle.com/datasets/...](https://www.kaggle.com/datasets/lyly99/logodet3k)
-
----
-
-## Обучение пайплайна
-
+ 
+**Шаг 7 - запусти:**
+ 
 ```bash
-# Шаг 1 — подготовка данных и вырезание кропов
-python prepare_data.py
-
-# Шаг 2 — обучение детектора YOLOv8 
-python train_detector.py
-
-# Шаг 3 — повторно для вырезания кропов детектором
-python prepare_data.py
-
-# Шаг 4 — обучение классификатора EfficientNet-B0 
-python train_classifier.py
-
-# Шаг 5 — построение эталонной базы KMeans
-python build_reference.py
+python app.py
 ```
-
-После этого система готова к работе.
-
+ 
+Открой браузер: **http://localhost:5000** — система готова к работе.
+ 
 ---
-
+ 
+### Вариант Б: запуск через Docker 
+ 
+Если Docker Desktop установлен - не нужно даже настраивать Python.
+ 
+**Шаг 1** - скачай и распакуй веса (см. Вариант А, шаг 1).
+ 
+**Шаг 2** - клонируй репозиторий:
+```bash
+git clone https://github.com/Schkurmetov/LogoCheck.git
+cd LogoCheck
+```
+ 
+**Шаг 3** - открой `docker-compose.yml` и укажи путь к папке с весами:
+```yaml
+volumes:
+  - D:/logo_recognition_work:/data/work   # ← путь куда распаковал архив
+```
+ 
+**Шаг 4** - запусти:
+```bash
+docker compose up
+```
+ 
+Открой браузер: **http://localhost:5000**
+ 
+---
+ 
+### Вариант В: обучить модель самому
+ 
+Нужен датасет **LogoDet-3K** (подмножество Clothes) и NVIDIA GPU.
+Датасет: [kaggle.com/datasets/lyly99/logodet3k](https://www.kaggle.com/datasets/lyly99/logodet3k)
+ 
+```bash
+# 1. Укажи пути в config.py
+SOURCE_DIR = r"D:\datasets\LogoDet-3K\Clothes"
+WORK_DIR   = r"D:\logo_recognition_work"
+ 
+# 2. Подготовка данных
+python prepare_data.py
+ 
+# 3. Обучение детектора 
+python train_detector.py
+ 
+# 4. Вырезание кропов (запустить prepare_data.py повторно)
+python prepare_data.py
+ 
+# 5. Обучение классификатора 
+python train_classifier.py
+ 
+# 6. Построение эталонной базы
+python build_reference.py
+ 
+# 7. Запуск
+python app.py
+```
+ 
+---
+ 
 ## Использование
-
+ 
 ### Веб-интерфейс
-
+ 
 ```bash
 python app.py
 # → http://localhost:5000
 ```
-
+ 
 ### Командная строка
-
+ 
 ```bash
 # Проверка одного фото
 python verify_logo.py --image фото.jpg
-
+ 
 # Проверка папки
 python verify_logo.py --folder D:\тест\ --conf 0.2
-
+ 
 # Видеофайл
 python verify_video.py --video видео.mp4
-
+ 
 # Веб-камера
 python verify_video.py --webcam
-
-# GradCAM — визуализация внимания модели
+ 
+# GradCAM - визуализация внимания модели
 python gradcam.py --image фото.jpg --show
-
+ 
 # Синтетические фейки + ROC-кривая
 python generate_fakes.py --n 50
-
+ 
 # Сравнение архитектур
 python compare_architectures.py --skip_existing
-
+ 
 # Экспорт в ONNX
 python export_onnx.py
 ```
-
+ 
 ---
-
+ 
 ## Структура проекта
-
+ 
 ```
-logocheck/
+LogoCheck/
 ├── config.py                — пути и гиперпараметры
 ├── prepare_data.py          — подготовка датасета
 ├── train_detector.py        — обучение YOLOv8
@@ -231,13 +272,13 @@ logocheck/
 ├── .dockerignore
 └── Requirements.txt
 ```
-
+ 
 Рабочая папка `WORK_DIR` (веса, кропы, датасет) создаётся автоматически и **не входит в репозиторий**.
-
+ 
 ---
-
+ 
 ## Стек технологий
-
+ 
 | Компонент | Версия |
 |---|---|
 | Python | 3.11 |
@@ -249,9 +290,9 @@ logocheck/
 | scikit-learn | KMeans |
 | OpenCV | ≥ 4.8 |
 | Docker | — |
-
+ 
 ---
-
+ 
 ## Лицензия
-
+ 
 MIT
