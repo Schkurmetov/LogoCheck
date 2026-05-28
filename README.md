@@ -44,14 +44,14 @@
 - ✅ Docker-контейнеризация
 
 ---
+
 ## Демонстрация
 
 ### Веб-интерфейс
 ![Веб-интерфейс](assets/web_interface.png)
-
+![Веб-интерфейс](assets/history_page.png)
 ### Результат верификации
 ![Верификация](assets/demo_verify.jpg)
-
 ### GradCAM — на что смотрит нейросеть
 ![GradCAM](assets/gradcam.jpg)
 
@@ -66,15 +66,15 @@
 ## Быстрый старт через Docker
 
 ```bash
-git clone https://github.com/твой_ник/logocheck.git
-cd logocheck
+git clone https://github.com/Schkurmetov/LogoCheck.git
+cd LogoCheck
 ```
 
 Открой `docker-compose.yml` и укажи путь к папке с обученными моделями:
 
 ```yaml
 volumes:
-  - D:/DIPLOM/logo_recognition_work:/data/work   # ← твой путь
+  - D:/DIPLOM/logo_recognition_work_v2:/data/work   # ← твой путь
 ```
 
 Запусти:
@@ -97,8 +97,8 @@ docker compose up
 ### 1. Клонируй репозиторий
 
 ```bash
-git clone https://github.com/твой_ник/logocheck.git
-cd logocheck
+git clone https://github.com/Schkurmetov/LogoCheck.git
+cd LogoCheck
 ```
 
 ### 2. Создай окружение на Python 3.11
@@ -139,7 +139,7 @@ WORK_DIR   = r"D:\logo_recognition_work"          # рабочая папка (�
 ```
 
 Датасет: **LogoDet-3K** подмножество Clothes.
-Скачать: [kaggle.com/datasets/...](https://www.kaggle.com)
+Скачать: [kaggle.com/datasets/...](https://www.kaggle.com/datasets/lyly99/logodet3k)
 
 ---
 
@@ -149,13 +149,13 @@ WORK_DIR   = r"D:\logo_recognition_work"          # рабочая папка (�
 # Шаг 1 — подготовка данных и вырезание кропов
 python prepare_data.py
 
-# Шаг 2 — обучение детектора YOLOv8 (~несколько часов)
+# Шаг 2 — обучение детектора YOLOv8 
 python train_detector.py
 
 # Шаг 3 — повторно для вырезания кропов детектором
 python prepare_data.py
 
-# Шаг 4 — обучение классификатора EfficientNet-B0 (~30-60 мин)
+# Шаг 4 — обучение классификатора EfficientNet-B0 
 python train_classifier.py
 
 # Шаг 5 — построение эталонной базы KMeans
